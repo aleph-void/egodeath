@@ -26,6 +26,7 @@ import { applyPropertyKeyEncoding } from './transforms/propertyKeyEncoding';
 import { applyProxyFunctions } from './transforms/proxyFunctions';
 import { applyNumberEncoding } from './transforms/numberEncoding';
 import { applyCommaExpressions } from './transforms/commaExpressions';
+import { applyDeclarationCoalescing } from './transforms/declarationCoalescing';
 import { applyContextExhaustion } from './transforms/contextExhaustion';
 import { applyAntiDebug } from './transforms/antiDebug';
 import { applyTripwires } from './transforms/tripwires';
@@ -127,6 +128,15 @@ export function obfuscate(code: string, options?: Partial<ObfuscateOptions>): st
   const earlyAnalysis = analyzeScopes(ast.program);
   applyClosedObjectRename(ast, earlyAnalysis);
   applyClosedClassRename(ast, earlyAnalysis);
+
+  // Compact transforms: at tight budgets (the same boundary below which
+  // CFF and comma merging are off) prefer fewer source constructs. Gated
+  // so larger budgets keep the statement counts and body shapes that CFF
+  // uses to choose functions to flatten.
+  if (budget.maxBloatRatio <= 3) {
+    // `const a = f(); const b = g(a);` → `const a = f(), b = g(a);`
+    applyDeclarationCoalescing(ast);
+  }
 
   // Anti-debugging: inject eval("debugger") traps and setInterval loops.
   // Runs before all other transforms so debugger strings get encoded.
