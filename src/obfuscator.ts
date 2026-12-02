@@ -29,6 +29,7 @@ import { applyNumberEncoding } from './transforms/numberEncoding';
 import { applyCommaExpressions } from './transforms/commaExpressions';
 import { applyDeclarationCoalescing } from './transforms/declarationCoalescing';
 import { applyConditionalReturns } from './transforms/conditionalReturns';
+import { applyPredicateLowering } from './transforms/predicateLowering';
 import { applyContextExhaustion } from './transforms/contextExhaustion';
 import { applyAntiDebug } from './transforms/antiDebug';
 import { applyTripwires } from './transforms/tripwires';
@@ -143,6 +144,11 @@ export function obfuscate(code: string, options?: Partial<ObfuscateOptions>): st
   if (budget.maxBloatRatio <= 3) {
     // `const a = f(); const b = g(a);` → `const a = f(), b = g(a);`
     applyDeclarationCoalescing(ast);
+    // `const n = x & 7; switch (n) { case 1: case 4: return true; default: return false; }`
+    // and the equivalent `||` guard → `const n = x & 7; return ((18 >>> n) & 1) === 1;`,
+    // so both spellings of one set emit the same statement. Runs before
+    // conditional-return folding so later passes see only the lowered form.
+    applyPredicateLowering(ast);
     // `if (p) { return a; } else { return b; }` → `return p ? a : b;`
     applyConditionalReturns(ast);
   }
