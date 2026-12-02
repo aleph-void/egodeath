@@ -37,6 +37,7 @@ export const VISITOR_KEYS: { [key: string]: string[] } = {
   ObjectMethod: ['key', 'params', 'body'],
   StringLiteral: [],
   NumericLiteral: [],
+  BigIntLiteral: [],
   BooleanLiteral: [],
   NullLiteral: [],
   RegExpLiteral: [],
