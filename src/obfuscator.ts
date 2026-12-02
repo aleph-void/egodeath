@@ -18,6 +18,7 @@ import { thirdPassHandlers } from './passes/thirdPass';
 import { analyzeScopes, setScopeAnalysis, resetScopeAnalysis } from './scopeAnalysis';
 import { applyClosedObjectRename } from './transforms/closedObjectRename';
 import { applyClosedClassRename } from './transforms/closedClassRename';
+import { applyPrivateFieldRename } from './transforms/privateFieldRename';
 import { applyControlFlowFlattening } from './transforms/controlFlowFlattening';
 import { applyOpaquePredicates } from './transforms/opaquePredicates';
 import { applyStringArrayExtraction } from './transforms/stringArrayExtraction';
@@ -129,6 +130,11 @@ export function obfuscate(code: string, options?: Partial<ObfuscateOptions>): st
   const earlyAnalysis = analyzeScopes(ast.program);
   applyClosedObjectRename(ast, earlyAnalysis);
   applyClosedClassRename(ast, earlyAnalysis);
+  // `#remainingAttempts = 2` → `#p0 = 2`, with every `this.#…`, `o?.#…`
+  // and `#… in v` use. Private names never leave their class body, so
+  // this is safe even for exported classes. Runs before structural
+  // transforms can duplicate or move class syntax.
+  applyPrivateFieldRename(ast);
 
   // Compact transforms: at tight budgets (the same boundary below which
   // CFF and comma merging are off) prefer fewer source constructs. Gated
