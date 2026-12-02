@@ -7,9 +7,10 @@ import { ScopeAnalysis } from '../scopeAnalysis';
  * Closed-object literal key rename.
  *
  * For a binding of the form `const obj = { a: ..., b: ... }` where every
- * reference to `obj` outside the declaration is of the form `obj.X`
- * (read, write, call, update, optional chain — all non-computed
- * MemberExpressions), the object cannot be observed from the outside:
+ * reference to `obj` outside the declaration is of the form `obj.X` or
+ * `obj["X"]` (read, write, call, update, optional chain — non-computed
+ * MemberExpressions, or computed ones whose property is a string literal
+ * naming a declared key), the object cannot be observed from the outside:
  * nothing iterates its keys, nothing serializes it, nothing passes it
  * around. That means the property names are an internal convention,
  * and we can replace every key (and every access) with a fresh random
@@ -44,11 +45,17 @@ import { ScopeAnalysis } from '../scopeAnalysis';
  *     direct `eval`. Any other value — a member expression such as
  *     `hi: obj.hi`, a call result, a parameter — could be a function
  *     defined elsewhere that reads `this.X`, so the candidate is dropped.
- *   - Every reference to the binding is the `.object` of a non-computed
- *     MemberExpression / OptionalMemberExpression. Anything else —
- *     return statement, call argument, aliasing assignment, spread,
- *     truthiness check, reassignment, etc. — disqualifies the
- *     candidate.
+ *   - Every reference to the binding is the `.object` of a
+ *     MemberExpression / OptionalMemberExpression that is either
+ *     non-computed (`obj.X`, `obj?.X`) or computed with a string-literal
+ *     property (`obj["X"]`, `obj?.["X"]`, escapes decoded, `""`
+ *     included) naming a key the declaration defines. The bracket form
+ *     is limited to declared keys so `obj["__defineGetter__"]` can never
+ *     rename an inherited member. Any other computed property (`obj[k]`,
+ *     `obj[1]`, `` obj[`X`] ``) and anything else — return statement,
+ *     call argument, aliasing assignment, spread, truthiness check,
+ *     reassignment, etc. — disqualifies the whole candidate. Accepted
+ *     bracket accesses are rewritten to the dot form `obj.<new>`.
  *   - No accessed property name (declaration side or access side) is
  *     on the SKIP_PROPS list below.
  *
@@ -79,6 +86,7 @@ type AccessKind = 'read' | 'write' | 'call';
 interface Candidate {
   declarator: any;    // VariableDeclarator whose .init is the object literal
   objExpr: any;       // the ObjectExpression
+  keys: Set<string>;  // declared key names (from collectDeclarationKeys)
   accesses: Array<{ memberNode: any; propName: string; kind: AccessKind }>;
   safe: boolean;
 }
@@ -279,6 +287,23 @@ function extractKeyName(prop: any): string | null {
   return null;
 }
 
+/**
+ * Property name accessed by a member whose `.object` is a candidate:
+ * the identifier of a non-computed member, or the decoded value of a
+ * string-literal computed property when it names a declared key.
+ * Returns null for every other shape (which disqualifies the candidate).
+ */
+function memberPropName(member: any, declaredKeys: Set<string>): string | null {
+  const prop = member.property;
+  if (!prop) return null;
+  if (!member.computed) return prop.type === 'Identifier' ? prop.name : null;
+  // Babel StringLiteral, or the ESTree Literal fallback (string values only).
+  // `.value` is the decoded string, so escapes and `""` are handled.
+  if (prop.type !== 'StringLiteral' && prop.type !== 'Literal') return null;
+  const value = prop.value;
+  return typeof value === 'string' && declaredKeys.has(value) ? value : null;
+}
+
 /** Disqualify an ObjectExpression for rename; return its set of key names if accepted. */
 function collectDeclarationKeys(objExpr: any): Set<string> | null {
   const keys = new Set<string>();
@@ -326,6 +351,7 @@ export function applyClosedObjectRename(ast: any, analysis: ScopeAnalysis): numb
       candidates.set(render, {
         declarator: node,
         objExpr: node.init,
+        keys,
         accesses: [],
         safe: true,
       });
@@ -335,7 +361,12 @@ export function applyClosedObjectRename(ast: any, analysis: ScopeAnalysis): numb
 
   if (candidates.size === 0) return 0;
 
-  // Step 2: examine every reference. Any non-`obj.X` context disqualifies.
+  // Step 2: examine every reference. Accepted shapes are `obj.X` /
+  // `obj?.X` (any identifier X) and `obj["X"]` / `obj?.["X"]` where the
+  // string literal's decoded value is a key the declaration defines.
+  // Any other context — including any other computed property —
+  // disqualifies the candidate (accesses recorded earlier are dropped
+  // with it, since rewriting waits for the full scan).
   estraverse.traverse(ast.program, {
     keys: EXTRA_VISITOR_KEYS,
     enter(this: any, node: any, parent: any) {
@@ -349,14 +380,8 @@ export function applyClosedObjectRename(ast: any, analysis: ScopeAnalysis): numb
       const isMember =
         parent &&
         (parent.type === 'MemberExpression' || parent.type === 'OptionalMemberExpression');
-      if (
-        isMember &&
-        parent.object === node &&
-        !parent.computed &&
-        parent.property &&
-        parent.property.type === 'Identifier'
-      ) {
-        const pname = parent.property.name;
+      const pname = isMember && parent.object === node ? memberPropName(parent, cand.keys) : null;
+      if (pname !== null) {
         if (SKIP_PROPS.has(pname)) {
           cand.safe = false;
           return;
@@ -442,9 +467,14 @@ export function applyClosedObjectRename(ast: any, analysis: ScopeAnalysis): numb
       if (p.shorthand) p.shorthand = false;
     }
 
-    // Access side.
+    // Access side. Bracket accesses become dot accesses: the new
+    // property is an Identifier, so `computed` must be cleared or the
+    // printer would emit `obj[<new>]`, a read of an unbound variable.
+    // The member node itself (and its `optional` flag) is kept, so call
+    // receivers and optional-chain short-circuiting are unchanged.
     for (const a of cand.accesses) {
       a.memberNode.property = { type: 'Identifier', name: rename.get(a.propName)! };
+      a.memberNode.computed = false;
     }
 
     renamedCount++;
