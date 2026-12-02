@@ -27,6 +27,7 @@ import { applyProxyFunctions } from './transforms/proxyFunctions';
 import { applyNumberEncoding } from './transforms/numberEncoding';
 import { applyCommaExpressions } from './transforms/commaExpressions';
 import { applyDeclarationCoalescing } from './transforms/declarationCoalescing';
+import { applyConditionalReturns } from './transforms/conditionalReturns';
 import { applyContextExhaustion } from './transforms/contextExhaustion';
 import { applyAntiDebug } from './transforms/antiDebug';
 import { applyTripwires } from './transforms/tripwires';
@@ -136,6 +137,8 @@ export function obfuscate(code: string, options?: Partial<ObfuscateOptions>): st
   if (budget.maxBloatRatio <= 3) {
     // `const a = f(); const b = g(a);` → `const a = f(), b = g(a);`
     applyDeclarationCoalescing(ast);
+    // `if (p) { return a; } else { return b; }` → `return p ? a : b;`
+    applyConditionalReturns(ast);
   }
 
   // Anti-debugging: inject eval("debugger") traps and setInterval loops.
