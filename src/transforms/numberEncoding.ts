@@ -216,6 +216,23 @@ function encodeNumber(n: number): any {
   return expr;
 }
 
+function encodeBoolean(value: boolean): any {
+  const left = randInt(1, 255);
+  const right = randInt(1, 255);
+  const equality = randInt(0, 1) === 0;
+  const result = left ^ right;
+  const expected = value === equality ? result : result + randInt(1, 255);
+  return paren(bin(equality ? '===' : '!==', bin('^', num(left), num(right)), num(expected)));
+}
+
+function encodeBigInt(value: bigint): any {
+  const mask = BigInt(randInt(1, 0xffff));
+  return paren(bin('^',
+    { type: 'BigIntLiteral', value: value ^ mask },
+    { type: 'BigIntLiteral', value: mask },
+  ));
+}
+
 // ---- Exclusions ----
 
 /**
@@ -240,6 +257,7 @@ function shouldEncode(value: number): boolean {
  * switch case values that need to be literals, etc.)
  */
 function shouldSkipPosition(node: any, parent: any): boolean {
+  if (!parent) return false;
   // Switch case test values are intentionally NOT skipped. `case <expr>:` is
   // legal — the test is evaluated and compared to the discriminant with ===,
   // so an encoded expression that evaluates to the same integer still matches.
@@ -257,7 +275,7 @@ function shouldSkipPosition(node: any, parent: any): boolean {
 // ---- Main transform ----
 
 /**
- * Replace numeric literals with equivalent bitwise/arithmetic expressions.
+ * Replace integer, BigInt, and boolean literals with equivalent expressions.
  *
  *   42  →  (5 << 3) + 2
  *   100 →  ~~((100 ^ 0xa3) ^ 0xa3)
@@ -272,15 +290,16 @@ export function applyNumberEncoding(ast: any): void {
   estraverse.traverse(ast.program, {
     keys: VISITOR_KEYS,
     enter(node: any, parent: any) {
-      const isNum =
-        node.type === 'NumericLiteral' ||
-        (node.type === 'Literal' && typeof node.value === 'number');
-
-      if (!isNum) return;
-      if (!shouldEncode(node.value)) return;
       if (shouldSkipPosition(node, parent)) return;
-
-      replacements.push({ node, encoded: encodeNumber(node.value) });
+      const { type, value } = node;
+      if (type === 'BooleanLiteral' || (type === 'Literal' && typeof value === 'boolean')) {
+        replacements.push({ node, encoded: encodeBoolean(value) });
+      } else if (type === 'BigIntLiteral' || (type === 'Literal' && typeof value === 'bigint')) {
+        replacements.push({ node, encoded: encodeBigInt(BigInt(value)) });
+      } else if ((type === 'NumericLiteral' || (type === 'Literal' && typeof value === 'number')) &&
+                 shouldEncode(value)) {
+        replacements.push({ node, encoded: encodeNumber(value) });
+      }
     },
     fallback: 'iteration',
   } as any);

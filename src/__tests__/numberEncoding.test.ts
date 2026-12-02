@@ -21,6 +21,30 @@ function evalTransformed(code: string, returnExpr: string): any {
 }
 
 describe('applyNumberEncoding', () => {
+  it('produces primitive booleans in expression and switch positions', () => {
+    const out = transform(`
+      function choose(x) {
+        switch (x) { case true: return false; default: return true; }
+      }
+      var values = [choose(true), choose(false), !false, true === false];
+    `);
+    expect(out).not.toMatch(/\b(true|false)\b/);
+    expect(new Function(out + 'return values;')()).toEqual([false, true, true, false]);
+  });
+
+  it('masks BigInts exactly across radices, unary minus, and exponentiation', () => {
+    const out = transform('var values = [0n, -0x2a_ffn, 0b101n ** 2n, 9007199254740993123456789n];');
+    expect(out).toContain('^');
+    expect(new Function(out + 'return values;')()).toEqual(
+      ['0', '-11007', '25', '9007199254740993123456789'].map(n => BigInt(n)),
+    );
+  });
+
+  it('preserves literal names while encoding their values', () => {
+    const result = evalTransformed('var obj = {true: false, 42n: true};', 'obj');
+    expect(result).toEqual({true: false, '42': true});
+  });
+
   it('replaces numeric literals with expressions', () => {
     const out = transform('var x = 42;');
     // Should not contain a plain 42 as the only thing on the right side
