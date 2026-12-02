@@ -60,6 +60,9 @@ npx egodeath --target-tokens 10000000 input.js > output.js
 # Using environment variable
 INPUT_FILE=input.js npx egodeath > output.js
 
+# A file name that begins with - goes after the -- terminator
+npx egodeath --target-tokens 10000 -- -draft.js > output.js
+
 # Help
 npx egodeath --help
 ```
@@ -70,6 +73,12 @@ npx egodeath --help
 |--------|---------|-------------|
 | `--target-tokens <n>` | `2000000` | Target output size in tokens. Small inputs are bloated up to this limit. Large inputs produce less bloat to stay within budget. |
 | `--help, -h` | | Show help message |
+| `--` | | Treat every following argument as an input file, even one that begins with `-` |
+
+`--target-tokens` takes a positive integer written in decimal digits; leading
+zeroes are allowed. A missing, fractional, signed, exponent-form or otherwise
+malformed value, or an unrecognized option, makes the CLI print a diagnostic
+naming the option and exit nonzero before reading any input.
 
 ### npm scripts
 

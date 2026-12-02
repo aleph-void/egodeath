@@ -2,31 +2,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { obfuscate, obfuscateMultiple } from './obfuscator';
-import { ObfuscateOptions, DEFAULT_OPTIONS } from './options';
+import { DEFAULT_OPTIONS } from './options';
+import { parseCliArgs, CliUsageError, ParsedArgs } from './cliArgs';
 
-// Parse CLI arguments
-const args = process.argv.slice(2);
-const inputFiles: string[] = [];
-const options: Partial<ObfuscateOptions> = {};
+const USAGE_HINT = "Run 'egodeath --help' for usage.";
 
-if (process.env.INPUT_FILE) {
-  inputFiles.push(process.env.INPUT_FILE);
-}
-
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--target-tokens' && args[i + 1]) {
-    options.targetTokens = parseInt(args[i + 1], 10);
-    if (isNaN(options.targetTokens) || options.targetTokens < 1) {
-      process.stderr.write('Error: --target-tokens must be a positive integer\n');
-      process.exit(1);
-    }
-    i++;
-  } else if (args[i] === '--csp-safe') {
-    options.cspSafe = true;
-  } else if (args[i] === '--no-console-stub') {
-    options.stubConsole = false;
-  } else if (args[i] === '--help' || args[i] === '-h') {
-    process.stdout.write(`Usage: egodeath [options] <input-file> [input-file...]
+function printHelp(): void {
+  process.stdout.write(`Usage: egodeath [options] [--] <input-file> [input-file...]
 
 Options:
   --target-tokens <n>  Target output size in tokens (default: ${DEFAULT_OPTIONS.targetTokens.toLocaleString()})
@@ -38,6 +20,8 @@ Options:
                        the target app keeps its own console/logging (the stub
                        silences console process-wide).
   --help, -h           Show this help message
+  --                   Treat every following argument as an input file,
+                       even one that begins with -
 
 When multiple files are given, dead code mutation draws donor code from
 ALL input files. Each output is written to <basename>.obfuscated.js.
@@ -48,11 +32,30 @@ Environment:
   INPUT_FILE           Alternative way to specify a single input file
   DEBUG                Set to skip output (for debugging)
 `);
-    process.exit(0);
-  } else if (!args[i].startsWith('-')) {
-    inputFiles.push(args[i]);
-  }
 }
+
+// Parse and validate CLI arguments before falling back to the default input
+// or touching the filesystem.
+let parsed: ParsedArgs;
+try {
+  parsed = parseCliArgs(process.argv.slice(2));
+} catch (err) {
+  if (!(err instanceof CliUsageError)) throw err;
+  process.stderr.write(`Error: ${err.message}\n${USAGE_HINT}\n`);
+  process.exit(1);
+}
+
+if (parsed.kind === 'help') {
+  printHelp();
+  process.exit(0);
+}
+
+const { options } = parsed;
+const inputFiles: string[] = [];
+if (process.env.INPUT_FILE) {
+  inputFiles.push(process.env.INPUT_FILE);
+}
+inputFiles.push(...parsed.inputFiles);
 
 if (inputFiles.length === 0) {
   inputFiles.push('input.js');
