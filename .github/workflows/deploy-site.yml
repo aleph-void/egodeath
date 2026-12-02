@@ -2,7 +2,8 @@ name: Deploy site
 
 # Publishes site/ (the marketing site at egodeath.alephvoid.com) to GitHub Pages.
 # The sample output shown on the page is regenerated from the current build on
-# every deploy, so it always reflects what egodeath actually produces.
+# every deploy, so it always reflects what egodeath actually produces, and the
+# playground's Web Worker bundle is built from the same dist/.
 # site/assets/img/screenshot.png is a symlink to images/screenshot.png; rsync -L
 # copies the real file into the Pages artifact.
 on:
@@ -12,6 +13,7 @@ on:
       - 'site/**'
       - 'images/**'
       - 'src/**'
+      - 'tools/browser/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch: {}
 
@@ -48,9 +50,12 @@ jobs:
           mkdir -p dist-site
           rsync -aL --exclude=README.md site/ dist-site/
           node dist/cli.js --target-tokens 3000 site/assets/sample/input.js > dist-site/assets/sample/output.js
+          # The in-browser playground: egodeath bundled as a Web Worker.
+          EGODEATH_SITE_OUT=dist-site/assets/playground npx webpack --config tools/browser/webpack.config.js
           # The sample must still run and the screenshot must have been copied, not linked.
           timeout 60 node dist-site/assets/sample/output.js
           test -s dist-site/assets/sample/output.js
+          test -s dist-site/assets/playground/egodeath.worker.js
           test -f dist-site/assets/img/screenshot.png && test ! -L dist-site/assets/img/screenshot.png
 
       - name: Upload Pages artifact
