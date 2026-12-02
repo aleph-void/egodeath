@@ -162,6 +162,7 @@ The obfuscator applies 20 transforms across 4 phases. Each stage builds on the p
 | Order | Transform | File | Description |
 |-------|-----------|------|-------------|
 | — | **Declaration Coalescing** *(compact budgets only)* | `transforms/declarationCoalescing.ts` | Runs only when the bloat ratio is ≤ 3, right after the closed-object/class renames. Merges each run of adjacent same-kind `var`/`let`/`const` declarations with simple identifier bindings into one: `const a = f(); const b = g(a);` becomes `const a = f(), b = g(a);`. Evaluation order, throws and TDZ errors are unchanged. Switch cases are handled separately; loop headers, labels, export wrappers and destructuring are left alone. |
+| — | **Paired Return Folding** *(compact budgets only)* | `transforms/conditionalReturns.ts` | Runs only when the bloat ratio is ≤ 3, right after the closed-object/class renames. Folds an `if`/`else` whose branches are each a single return into one conditional return: `if (p()) { return a(); } else { return b(); }` becomes `return p() ? a() : b();`, and an all-returning `else if` chain becomes nested conditionals. The test still runs once and only the selected branch runs; a bare `return` becomes `void 0`. Guard clauses and branches with any other statement are left alone. |
 | 4 | **Control Flow Flattening** | `transforms/controlFlowFlattening.ts` | Converts function bodies into `while(true) { switch((_s * P) % M) { ... } }` state machines with **modular arithmetic dispatch** — case values are encoded through `(stateId * multiplier) % modulus` using random prime parameters. *[Paper 3]* |
 | 5 | **Opaque Predicates** | `transforms/opaquePredicates.ts` | Injects `if` conditions that always evaluate to true or false but are mathematically hard to prove (e.g., `(x*x+x)%2===0`). 15 predicate formulas across modular arithmetic, bitwise, and type-check categories. |
 | 6 | **Proxy Functions** | `transforms/proxyFunctions.ts` | Routes all function calls through two dispatchers: `_fc(fn, ...args)` for simple calls, `_mc(obj, prop)(...args)` for method calls, preserving method lookup before argument evaluation. Uses `Function.prototype.apply` captured in a local variable for resilience. |
@@ -247,7 +248,7 @@ The `--target-tokens` option controls output size via a bloat budget that scales
 
 | Budget Ratio | Transforms Enabled |
 |-------------|-------------------|
-| ≤ 3 | Declaration coalescing (compact output) |
+| ≤ 3 | Declaration coalescing, paired return folding (compact output) |
 | > 3 | Anti-debug, tripwires, CFF, opaque predicates, comma merging |
 | > 5 | Proxy functions, property key encoding, noise injection, self-integrity |
 | > 8 | Context window exhaustion |
@@ -283,6 +284,7 @@ src/
     contextExhaustion.ts      Ternary/void noise for LLM context filling
     commaExpressions.ts       Statement merging via comma operator
     declarationCoalescing.ts  Adjacent declaration merging (compact budgets)
+    conditionalReturns.ts     if/else paired returns → conditional return (compact budgets)
     globalVariableEncoding.ts eval+replace for globals
     propertyKeyEncoding.ts    Computed property access with per-scope registries
     numberEncoding.ts         11 bitwise/arithmetic encoding strategies
