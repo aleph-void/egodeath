@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import * as fs from 'fs';
-import * as path from 'path';
 import { obfuscate, obfuscateMultiple } from './obfuscator';
+import { planBatchOutputs, OutputPathConflictError } from './cliOutputPaths';
 import { DEFAULT_OPTIONS } from './options';
 import { parseCliArgs, CliUsageError, ParsedArgs } from './cliArgs';
 
@@ -24,7 +24,11 @@ Options:
                        even one that begins with -
 
 When multiple files are given, dead code mutation draws donor code from
-ALL input files. Each output is written to <basename>.obfuscated.js.
+ALL input files. Each output is written next to its input with
+.obfuscated inserted before the extension (lib/app.mjs becomes
+lib/app.obfuscated.mjs) or appended when there is none (bin/worker
+becomes bin/worker.obfuscated). The batch is rejected before anything is
+written if an output would replace an input or another output.
 
 With a single file, output goes to stdout (as before).
 
@@ -70,7 +74,17 @@ if (inputFiles.length === 1) {
     console.log(result);
   }
 } else {
-  // Multiple files: cross-file dead code mutation, output to .obfuscated.js files
+  // Multiple files: cross-file dead code mutation, output to .obfuscated files.
+  // Plan and validate every destination before transforming or writing.
+  let outFiles: string[];
+  try {
+    outFiles = planBatchOutputs(inputFiles);
+  } catch (err) {
+    if (!(err instanceof OutputPathConflictError)) throw err;
+    process.stderr.write(`Error: ${err.message}\nNo files were written.\n`);
+    process.exit(1);
+  }
+
   const files = inputFiles.map(f => ({
     filename: f,
     code: fs.readFileSync(f).toString(),
@@ -78,13 +92,11 @@ if (inputFiles.length === 1) {
 
   const results = obfuscateMultiple(files, options);
 
-  for (const result of results) {
-    const ext = path.extname(result.filename);
-    const base = result.filename.slice(0, -ext.length);
-    const outFile = base + '.obfuscated' + ext;
+  results.forEach((result, i) => {
+    const outFile = outFiles[i];
     fs.writeFileSync(outFile, result.code);
     if (!process.env.DEBUG) {
       process.stderr.write(`Wrote ${outFile}\n`);
     }
-  }
+  });
 }

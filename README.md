@@ -63,9 +63,19 @@ INPUT_FILE=input.js npx egodeath > output.js
 # A file name that begins with - goes after the -- terminator
 npx egodeath --target-tokens 10000 -- -draft.js > output.js
 
+# Several files at once: writes lib/app.obfuscated.mjs and bin/worker.obfuscated
+npx egodeath lib/app.mjs bin/worker
+
 # Help
 npx egodeath --help
 ```
+
+With more than one input, each output is written next to its input with
+`.obfuscated` inserted before the extension, or appended when the name has no
+extension. Before transforming anything, the CLI rejects a batch in which an
+output would replace one of the inputs or another output, including through a
+normalized path, a symbolic link or a hard link. In that case it exits nonzero
+and writes nothing. Existing outputs that are ordinary files are regenerated.
 
 ### Options
 
