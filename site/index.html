@@ -96,26 +96,37 @@
         <div class="editor">
           <div class="editor-bar" role="tablist" aria-label="Sample code">
             <div class="editor-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <button class="editor-tab" type="button" role="tab" id="tab-in" aria-controls="pane-in" aria-selected="false">license.js</button>
+            <button class="editor-tab" type="button" role="tab" id="tab-in" aria-controls="pane-in" aria-selected="false">license.js <span class="editor-tab-hint">edit</span></button>
             <button class="editor-tab" type="button" role="tab" id="tab-out" aria-controls="pane-out" aria-selected="true">license.obf.js</button>
-            <span class="editor-meta" id="editor-meta">8 lines &rarr; 64 KB</span>
+            <span class="editor-meta" id="editor-meta" aria-live="polite">8 lines &rarr; 64 KB</span>
           </div>
-          <div class="editor-pane" id="pane-in" role="tabpanel" aria-labelledby="tab-in" hidden>
-<pre><span class="k">function</span> checkLicense(key) {
-  <span class="k">const</span> parts = key.split(<span class="s">"-"</span>);
-  <span class="k">if</span> (parts.length !== <span class="n">4</span>) <span class="k">return</span> <span class="k">false</span>;
-  <span class="k">let</span> sum = <span class="n">0</span>;
-  <span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> parts) sum += parseInt(p, <span class="n">16</span>);
-  <span class="k">return</span> sum % <span class="n">97</span> === <span class="n">42</span>;
+          <div class="editor-pane editor-pane--input" id="pane-in" role="tabpanel" aria-labelledby="tab-in" hidden>
+            <label class="sr-only" for="play-in">JavaScript to obfuscate</label>
+            <textarea id="play-in" class="editor-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">function checkLicense(key) {
+  const parts = key.split("-");
+  if (parts.length !== 4) return false;
+  let sum = 0;
+  for (const p of parts) sum += parseInt(p, 16);
+  return sum % 97 === 42;
 }
-console.log(checkLicense(<span class="s">"1A2B-3C4D-5E6F-7081"</span>));</pre>
+console.log(checkLicense("1A2B-3C4D-5E6F-7081"));</textarea>
           </div>
           <div class="editor-pane wrap" id="pane-out" role="tabpanel" aria-labelledby="tab-out" tabindex="0">
 <pre id="sample-out">while(true){switch(졏r왓ऻ膠晷ॕᄣڶ䏜䦑ヺタI녳り*(43&lt;&lt;4&gt;&gt;&gt;4|0)%(104669+90)){case 513275/7:var ՓミFT饒䫡ย砟ӈĖӚlÁ鴔Յ=26+217-217|0;var Ղ॔筏ऎ繾ขև駣ΎじΥù=~~(228^234^0)|0;var ᆄաþॕᄣڶ䏜ᅇ=63^65312^65312;var ᆶϒ죻C쯌џォN=~~(43^49^0)|0;var ᆻゾ䒰倛कた蝱뜿S=8&lt;&lt;2&gt;&gt;&gt;2;var 鼨膠晷ॕᄣڶ䏜䦑ヺタ=88^7155^7155;var ժ䏜ڜじ䤋X䊓㺘瑿ՎH=~-60;var ᆈ퇊४䰅Øػ゚ϓO䗷ᅔ榍ᇃ툐Ւᅟ=(2&lt;&lt;4)+15;var 孈εԴΫちӔ䏜ڜじ䤋ヌ=42^12964^12964;Ͻᅱكᆬơॷҩ맧โЬऑ擶nÝ(function(ョƁքþLゼŬ맮uู,Լ๓ᄐY䂖ᅀ䓩=~-183|0){var VّCیՁ멇αろپにъ=Թȗ㖹뵪봌ïìی||(Թȗ㖹뵪봌ïìی=N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(473).replace(new アhω膠晷ॕᄣڶ䏜(N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(392)),""));var Ò활ρにӗ쵎BÁई٩áヌKヨɇ攆륣㽣ᆟi=ñۮΉ䟆ᆮêᄳ||(ñۮΉ䟆ᆮêᄳ=N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(401).replace(new アhω膠晷ॕᄣڶ䏜(N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(327)),""));var چろฝËҕϰӄउヵzळԲ쁞でエӚՉԹ=属돗hャmᇕӰぃыセÿᆦヱ暾ÇλΙխۑ||(属돗hャmᇕӰぃыセÿᆦヱ暾ÇλΙխۑ=N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(383).replace(new アhω膠晷ॕᄣڶ䏜(N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(380)),""));var 淏ҭë㘾Tけôॢۛ;var ᆄաþॕᄣڶڎρ=6800+147-147|0;while(true){switch(ᆄաþॕᄣڶڎρ*(~~(208^235^0)|0)%(104831&lt;&lt;3&gt;&gt;&gt;3)){case~-80147:var をџ㪣ҌuuょユヺÃӈᆊֆの=~-42;var ϫūゼŬ맮uูƇぜ䬦Ό돥स=182/2;var โÃちóढ㩓ᄝᆾуŃ=465-403|0;var ڌӜऀև३っZをժ퇮=-256+308;をџ㪣ҌuuょユヺÃӈᆊֆの=(typeof ϫūゼŬ맮uูƇぜ䬦Ό돥स===N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(408)?ϫūゼŬ맮uูƇぜ䬦Ό돥स[VّCیՁ멇αろپにъ]|(-9&lt;&lt;3)+3:0)|(219833+21-21|0),ڌӜऀև३っZをժ퇮=5613+35-35|0|0;break;ᆄաþॕᄣڶڎρ=~~(6736^192^0)|0;break;case 76961-497:return;case~-14433:if(typeof ョƁքþLゼŬ맮uู!==N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(331)&amp;&amp;淏ҭë㘾Tけôॢۛ!==~-2058179042){ᆄաþॕᄣڶڎρ=7591^193|0;break}else{ᆄաþॕᄣڶڎρ=1189*8+7;break}case 24598+112:{ョƁքþLゼŬ맮uู=null}ᆄաþॕᄣڶڎρ=(594&lt;&lt;4)+15;break;case 35825+92-92|0:var q媸轭խAa䉉bwvϱว=~-23;var ゲॴ゙рᄷҘÌű旷ԹりnパऑӄհǛठÜٮ=-337+391;var DऄمƓÝճы눖㳪びsϫūゼŬ맮=863-844;nڛミ䊻խう㲯Oओ(q媸轭խAa䉉bwvϱว,N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(396))(),DऄمƓÝճы눖㳪びsϫūゼŬ맮=~-1253|0;break;ᆄաþॕᄣڶڎρ=7526+167-167|0|0;break;case~~(86567^148^0)|0:淏ҭë㘾Tけôॢۛ=(typeof ョƁքþLゼŬ맮uู!==N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(447)?ョƁքþLゼŬ맮uู[Ò활ρにӗ쵎BÁई٩áヌKヨɇ攆륣㽣ᆟi]&amp;(-39^30721^30721|0):0)&amp;219650+214,ᆄաþॕᄣڶڎρ=~~(5572^3^0)|0;break;case 37670-204:if(ョƁքþLゼŬ맮uู&amp;&amp;ョƁքþLゼŬ맮uู[چろฝËҕϰӄउヵzळԲ쁞でエӚՉԹ]){ᆄաþॕᄣڶڎρ=(11&lt;&lt;4)+5;break}else{ᆄաþॕᄣڶڎρ=~-1297;break}case 10497^182:nڛミ䊻խう㲯Oओ(ョƁքþLゼŬ맮uู,N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(402))(),ᆄաþॕᄣڶڎρ=~-1297;break}}},Ͻᅱكᆬơॷҩ맧โЬऑ擶nÝ(typeof ᆻゾ䒰倛कた蝱뜿S===N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(344)?ᆻゾ䒰倛कた蝱뜿S:function(Пß썳ӌz䲪うƩk퇊४䰅Øػӣҋ=~-54|0,ƪՁだฃฦू=~-45|0,Λ夌ՄてᆂԱ绞ॶÝまáRrホ꾝ڢҤ贵=62&lt;&lt;1&gt;&gt;&gt;1,еXฟօÉ쁜뗨Ջȍ=439-210|0,ॐ䛩坚Îшᄓ=~~(235^194^0)|0,อزҙùڟڶЦUýз=261-136,Eザўvbホ홵=104&lt;&lt;4&gt;&gt;&gt;4,SҒÒ뛂á䑤ऐ۳ユ=29*3,膠晷ॕᄣڶ䏜䦑ヺƅ=883-686,ڷॡ곰üゴ亀ƃ槐カȆWืめ=345-296,іуŃれÐMҐս=154&lt;&lt;4&gt;&gt;&gt;4|0){},function(뾲ᄼ蚟ぱƩ翣で㢾䃏ѫ꽤ᄋぜげ๑咊ॺƌ=1,ĒõǓ楢ョQۇُヒ=192&lt;&lt;1&gt;&gt;&gt;1|0,ฐюJ更䌋ᅢ=627-479|0){Ͻᅱكᆬơॷҩ맧โЬऑ擶nÝ(鼨膠晷ॕᄣڶ䏜䦑ヺタ,nڛミ䊻խう㲯Oओ(N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(393),N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(347))(new ᆈ퇊४䰅Øػ゚ϓO䗷ᅔ榍ᇃ툐Ւᅟ(N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(351)),N繳䃢Aմॕนա์थᇠdど퍣ًnҭaϦy(436)))},2229*9+1)),孈εԴΫちӔ䏜ڜじ䤋ヌ=14475^17663^17663,졏r왓ऻ膠晷ॕᄣڶ䏜䦑ヺタI녳り=2044&lt;&lt;&hellip;</pre>
           </div>
           <div class="editor-foot">
-            <span>npx egodeath --target-tokens 3000 license.js</span>
-            <a href="assets/sample/output.js" target="_blank" rel="noopener">Full output &#x2197;</a>
+            <span id="play-cmd">npx egodeath --target-tokens 3000 license.js</span>
+            <div class="play-controls">
+              <label class="sr-only" for="play-budget">Target tokens</label>
+              <select id="play-budget" class="play-select" title="Target output size in tokens">
+                <option value="3000" selected>3k tokens</option>
+                <option value="10000">10k tokens</option>
+                <option value="30000">30k tokens</option>
+                <option value="100000">100k tokens</option>
+              </select>
+              <a id="play-full" href="assets/sample/output.js" target="_blank" rel="noopener">Full output &#x2197;</a>
+              <button type="button" id="play-run" class="btn btn-primary btn-xs" title="Obfuscate (Ctrl+Enter)">Obfuscate</button>
+            </div>
           </div>
         </div>
       </div>

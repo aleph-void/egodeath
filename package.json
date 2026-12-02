@@ -30,6 +30,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "build:site": "npm run build && webpack --config tools/browser/webpack.config.js",
     "start": "node dist/cli.js",
     "test": "jest",
     "obfuscate": "node dist/cli.js",
