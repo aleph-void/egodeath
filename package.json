@@ -39,6 +39,7 @@
     "detect-obfuscation": "tsx --tsconfig tools/tsconfig.json tools/obfuscation-detection-test.ts",
     "adversarial-test": "tsx --tsconfig tools/tsconfig.json tools/adversarial-test.ts",
     "benchmark:transforms": "npm run build && node tools/benchmark-transforms.js",
+    "benchmark:equivalent-programs": "tsx --tsconfig tools/tsconfig.json tools/equivalent-program-benchmark.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && tsc --noEmit -p tools/tsconfig.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "prepack": "npm run clean && npm run build",
